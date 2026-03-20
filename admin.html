@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin | Joyería Liz</title>
+    <style>
+        body { font-family: sans-serif; background: #fafafa; padding: 20px; }
+        .panel { background: white; padding: 20px; border-radius: 15px; max-width: 500px; margin: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h2 { color: #ffb6c1; text-align: center; }
+        input { width: 100%; padding: 12px; margin: 8px 0 20px 0; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
+        .btn-add { background: #ffb6c1; color: white; border: none; padding: 15px; font-weight: bold; cursor: pointer; border-radius: 8px; width: 100%; }
+        .item-admin { display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #eee; padding: 10px 0; }
+        img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; }
+        .btn-del { background: #ff4d4d; color: white; border: none; padding: 5px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="panel">
+    <h2>Subir a la Nube Liz</h2>
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="number" id="precio" placeholder="Precio">
+    <input type="number" id="stock" placeholder="Stock">
+    <input type="file" id="fotoInput" accept="image/*">
+    <button class="btn-add" id="btnGuardar">Publicar Globalmente</button>
+    <hr>
+    <div id="lista-admin"></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDDEXve1Q0d7UJc5qQLuu1f3dYE2z_5JvM",
+        authDomain: "joyeria-liz.firebaseapp.com",
+        projectId: "joyeria-liz",
+        storageBucket: "joyeria-liz.firebasestorage.app",
+        messagingSenderId: "427952784173",
+        appId: "1:427952784173:web:98a7c5035c255d086bc9a4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.getElementById('btnGuardar').addEventListener('click', async () => {
+        const nom = document.getElementById('nombre').value;
+        const pre = document.getElementById('precio').value;
+        const sto = document.getElementById('stock').value;
+        const file = document.getElementById('fotoInput').files[0];
+
+        if(!nom || !file) return alert("Faltan datos");
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            await addDoc(collection(db, "productos"), {
+                nombre: nom, precio: pre, stock: parseInt(sto), foto: e.target.result
+            });
+            alert("¡Joyas publicadas!");
+        };
+        reader.readAsDataURL(file);
+    });
+
+    onSnapshot(collection(db, "productos"), (snapshot) => {
+        const lista = document.getElementById('lista-admin');
+        lista.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+            const p = docSnap.data();
+            lista.innerHTML += `
+                <div class="item-admin">
+                    <img src="${p.foto}">
+                    <div style="flex-grow:1">${p.nombre} ($${p.precio})</div>
+                    <button class="btn-del" onclick="window.borrar('${docSnap.id}')">X</button>
+                </div>`;
+        });
+    });
+
+    window.borrar = async (id) => { if(confirm("¿Borrar?")) await deleteDoc(doc(db, "productos", id)); };
+</script>
+</body>
+</html>
