@@ -6,22 +6,37 @@
     <style>
         body { font-family: sans-serif; background: #fafafa; padding: 20px; }
         .panel { background: white; padding: 20px; border-radius: 15px; max-width: 500px; margin: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
-        h2 { color: #ffb6c1; text-align: center; }
-        input { width: 100%; padding: 12px; margin: 8px 0 20px 0; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
-        .btn-add { background: #ffb6c1; color: white; border: none; padding: 15px; font-weight: bold; cursor: pointer; border-radius: 8px; width: 100%; }
+        h2 { color: #c5a059; text-align: center; font-family: 'serif'; letter-spacing: 2px; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0 20px 0; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; background: white; }
+        .btn-add { background: #333; color: white; border: none; padding: 15px; font-weight: bold; cursor: pointer; border-radius: 8px; width: 100%; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-add:hover { background: #c5a059; }
         .item-admin { display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #eee; padding: 10px 0; }
-        img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; }
-        .btn-del { background: #ff4d4d; color: white; border: none; padding: 5px; border-radius: 5px; cursor: pointer; }
+        img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; background: #f9f9f9; }
+        .btn-del { background: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .cat-tag { font-size: 10px; background: #eee; padding: 2px 6px; border-radius: 10px; color: #666; text-transform: uppercase; }
     </style>
 </head>
 <body>
 <div class="panel">
-    <h2>Subir a la Nube Liz</h2>
-    <input type="text" id="nombre" placeholder="Nombre">
-    <input type="number" id="precio" placeholder="Precio">
-    <input type="number" id="stock" placeholder="Stock">
+    <h2>Panel Joyería Liz</h2>
+    
+    <label style="font-size: 12px; color: #888;">Información de la Joya</label>
+    <input type="text" id="nombre" placeholder="Nombre (ej. Cadena de Oro 18k)">
+    <input type="number" id="precio" placeholder="Precio ($)">
+    <input type="number" id="stock" placeholder="Cantidad disponible (Stock)">
+    
+    <label style="font-size: 12px; color: #888;">Categoría para la tienda</label>
+    <select id="categoria">
+        <option value="cadenas">Cadenas</option>
+        <option value="anillos">Anillos</option>
+        <option value="pulseras">Pulseras</option>
+        <option value="otros">Otros</option>
+    </select>
+
+    <label style="font-size: 12px; color: #888;">Foto del producto</label>
     <input type="file" id="fotoInput" accept="image/*">
-    <button class="btn-add" id="btnGuardar">Publicar Globalmente</button>
+    
+    <button class="btn-add" id="btnGuardar">Publicar en la Tienda</button>
     <hr>
     <div id="lista-admin"></div>
 </div>
@@ -46,16 +61,30 @@
         const nom = document.getElementById('nombre').value;
         const pre = document.getElementById('precio').value;
         const sto = document.getElementById('stock').value;
+        const cat = document.getElementById('categoria').value; // Nueva categoría
         const file = document.getElementById('fotoInput').files[0];
 
-        if(!nom || !file) return alert("Faltan datos");
+        if(!nom || !file || !pre || !sto) return alert("Por favor, llena todos los campos");
 
         const reader = new FileReader();
         reader.onload = async (e) => {
-            await addDoc(collection(db, "productos"), {
-                nombre: nom, precio: pre, stock: parseInt(sto), foto: e.target.result
-            });
-            alert("¡Joyas publicadas!");
+            try {
+                await addDoc(collection(db, "productos"), {
+                    nombre: nom, 
+                    precio: pre, 
+                    stock: parseInt(sto), 
+                    categoria: cat, // Guardamos la categoría en Firebase
+                    foto: e.target.result
+                });
+                alert("¡Joya publicada con éxito!");
+                // Limpiar campos después de subir
+                document.getElementById('nombre').value = "";
+                document.getElementById('precio').value = "";
+                document.getElementById('stock').value = "";
+                document.getElementById('fotoInput').value = "";
+            } catch (error) {
+                console.error("Error al subir:", error);
+            }
         };
         reader.readAsDataURL(file);
     });
@@ -68,13 +97,21 @@
             lista.innerHTML += `
                 <div class="item-admin">
                     <img src="${p.foto}">
-                    <div style="flex-grow:1">${p.nombre} ($${p.precio})</div>
-                    <button class="btn-del" onclick="window.borrar('${docSnap.id}')">X</button>
+                    <div style="flex-grow:1">
+                        <div style="font-weight:bold">${p.nombre}</div>
+                        <div style="color: #c5a059">$${p.precio} | Stock: ${p.stock}</div>
+                        <span class="cat-tag">${p.categoria || 'Sin categoría'}</span>
+                    </div>
+                    <button class="btn-del" onclick="window.borrar('${docSnap.id}')">Eliminar</button>
                 </div>`;
         });
     });
 
-    window.borrar = async (id) => { if(confirm("¿Borrar?")) await deleteDoc(doc(db, "productos", id)); };
+    window.borrar = async (id) => { 
+        if(confirm("¿Estás seguro de eliminar esta joya de la nube?")) {
+            await deleteDoc(doc(db, "productos", id)); 
+        }
+    };
 </script>
 </body>
 </html>

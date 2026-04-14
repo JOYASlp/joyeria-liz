@@ -3,49 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Joyería Liz | Tienda Oficial</title>
+    <title>Joyería Liz | Alta Gama</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
     <style>
-        :root { --rosa: #ffe4e1; --rosa-fuerte: #ffb6c1; --dorado: #d4af37; --texto: #5d5d5d; }
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #fff; color: var(--texto); display: flex; flex-direction: column; min-height: 100vh; }
-        header { background: var(--rosa); padding: 25px; text-align: center; border-bottom: 3px solid var(--rosa-fuerte); }
-        h1 { margin: 0; color: var(--rosa-fuerte); letter-spacing: 2px; }
-        
-        /* CARRITO MEJORADO */
-        #carrito-info { position: sticky; top: 0; background: white; padding: 15px; text-align: center; border-bottom: 1px solid var(--rosa); z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        #lista-carrito-detallada { max-width: 400px; margin: 10px auto; text-align: left; font-size: 0.9em; background: #fffafb; border-radius: 10px; padding: 0; list-style: none; border: 1px solid var(--rosa); display: none; }
-        #lista-carrito-detallada li { display: flex; justify-content: space-between; align-items: center; padding: 8px 15px; border-bottom: 1px solid #f9f9f9; }
-        .btn-quitar { background: #ff4d4d; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; }
-        
-        .btn-ws { background: #25d366; color: white; border: none; padding: 10px 25px; border-radius: 20px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        :root { 
+            --oro: #c5a059; 
+            --oro-suave: #fcf6ef; 
+            --blanco: #ffffff; 
+            --negro-lujo: #1a1a1a;
+            --texto-suave: #888;
+        }
 
-        .container { display: flex; flex-wrap: wrap; justify-content: center; padding: 20px; flex: 1; }
-        .card { background: #fff; border: 1px solid var(--rosa); border-radius: 15px; margin: 15px; padding: 15px; width: 220px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        .card img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
-        .card.sold-out { opacity: 0.5; filter: grayscale(50%); }
-        .badge-agotado { color: #ff4d4d; font-weight: bold; font-size: 0.8em; display: block; margin-bottom: 5px; }
-        .btn-add { background: var(--rosa-fuerte); color: white; border: none; padding: 10px; border-radius: 20px; width: 100%; cursor: pointer; font-weight: bold; }
-        .btn-add:disabled { background: #ccc; cursor: not-allowed; }
+        body { font-family: 'Montserrat', sans-serif; margin: 0; background: var(--blanco); color: var(--negro-lujo); line-height: 1.6; }
 
-        footer { padding: 20px; text-align: center; font-size: 0.8em; color: #ddd; }
-        .acceso-secreto { text-decoration: none; color: #f9f9f9; }
+        /* HEADER & HERO */
+        header { padding: 30px 20px; text-align: center; background: #fff; border-bottom: 1px solid #eee; }
+        header h1 { font-family: 'Cinzel', serif; font-size: 2.5rem; margin: 0; letter-spacing: 6px; text-transform: uppercase; }
+
+        .hero-banner { background-color: var(--oro-suave); height: 250px; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .hero-text h2 { font-family: 'Playfair Display', serif; font-size: 2rem; font-style: italic; margin: 0; font-weight: 400; }
+
+        /* FILTROS DINÁMICOS */
+        .filters { text-align: center; padding: 25px; background: #fff; position: sticky; top: 0; z-index: 900; }
+        .btn-filter { 
+            background: none; border: 1px solid #eee; padding: 8px 20px; margin: 5px; 
+            cursor: pointer; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .btn-filter:hover, .btn-filter.active { background: var(--negro-lujo); color: #fff; border-color: var(--negro-lujo); }
+
+        /* PRODUCTOS CON EFECTO BRILLO */
+        .container { display: flex; flex-wrap: wrap; justify-content: center; padding: 20px 5%; }
+        .card { width: 280px; margin: 20px; background: #fff; border: 1px solid var(--oro-suave); transition: all 0.5s ease; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        
+        .img-box { width: 100%; height: 300px; background: #fcfcfc; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .img-box::after { 
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; 
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.7), transparent); 
+            transform: skewX(-25deg); transition: 0.8s; 
+        }
+        .card:hover .img-box::after { left: 150%; }
+        .card img { max-width: 90%; max-height: 90%; object-fit: contain; }
+
+        .card-info { padding: 20px; text-align: center; }
+        .card-info h3 { font-family: 'Cinzel', serif; font-size: 1.1rem; margin: 10px 0; font-weight: 400; }
+        .price { color: var(--oro); font-weight: 600; font-size: 1.2rem; }
+        .urgencia { color: #d4af37; font-size: 0.65rem; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+
+        .btn-add { margin-top: 10px; background: none; border: 1px solid var(--negro-lujo); padding: 10px; width: 100%; cursor: pointer; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; }
+        .btn-add:hover { background: var(--negro-lujo); color: #fff; }
+
+        /* BOLSA / CARRITO */
+        #carrito-info { background: var(--oro-suave); padding: 15px; text-align: center; border-bottom: 1px solid #eee; }
+        #lista-carrito-detallada { max-width: 400px; margin: 10px auto; text-align: left; background: #fff; list-style: none; display: none; padding: 0; border: 1px solid #eee; }
+        #lista-carrito-detallada li { display: flex; justify-content: space-between; padding: 10px 15px; border-bottom: 1px solid #f9f9f9; font-size: 0.85rem; }
+
+        .btn-ws { background: #333; color: white; border: none; padding: 12px 30px; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+
+        /* CUIDADOS */
+        .cuidados-section { background: var(--oro-suave); padding: 60px 20px; text-align: center; }
+        .cuidados-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .cuidados-card { background: #fff; padding: 25px; width: 220px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+
+        .wa-float { position: fixed; bottom: 30px; right: 30px; background: #25d366; color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; text-decoration: none; z-index: 1000; }
+        footer { padding: 40px; text-align: center; font-size: 0.7rem; letter-spacing: 3px; color: var(--texto-suave); }
     </style>
 </head>
 <body>
 
 <header><h1>Joyería Liz</h1></header>
 
+<div class="hero-banner">
+    <div class="hero-text"><h2>Brilla con elegancia propia</h2></div>
+</div>
+
+<div class="filters">
+    <button class="btn-filter active" onclick="filtrarProductos('todos', this)">Ver Todo</button>
+    <button class="btn-filter" onclick="filtrarProductos('cadenas', this)">Cadenas</button>
+    <button class="btn-filter" onclick="filtrarProductos('anillos', this)">Anillos</button>
+    <button class="btn-filter" onclick="filtrarProductos('pulseras', this)">Pulseras</button>
+</div>
+
 <div id="carrito-info">
-    <div>🛒 <strong id="contador">0</strong> productos seleccionados</div>
+    <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px;">Bolsa (<span id="contador">0</span>)</div>
     <ul id="lista-carrito-detallada"></ul>
-    <button class="btn-ws" onclick="enviarPedido()">Hacer Pedido por WhatsApp</button>
+    <button class="btn-ws" onclick="enviarPedido()">Finalizar Pedido</button>
 </div>
 
 <div class="container" id="lista-productos"></div>
 
-<footer>
-    <p>© 2026 Joyería Liz</p>
-    <a href="admin.html" class="acceso-secreto">.</a>
-</footer>
+<section class="cuidados-section">
+    <h2 style="font-family: 'Cinzel'; margin-bottom: 30px;">Cuidados de tu Joyería</h2>
+    <div class="cuidados-grid">
+        <div class="cuidados-card"><h4>Limpieza</h4><p style="font-size:0.7rem;">Usa un paño seco. Evita perfumes y químicos.</p></div>
+        <div class="cuidados-card"><h4>Uso</h4><p style="font-size:0.7rem;">Quítatelas para dormir o hacer ejercicio.</p></div>
+        <div class="cuidados-card"><h4>Guardado</h4><p style="font-size:0.7rem;">Mantenlas en su estuche por separado.</p></div>
+    </div>
+</section>
+
+<a href="https://wa.me/527721998550" class="wa-float" target="_blank">📱</a>
+
+<footer>© 2026 JOYERÍA LIZ | LUXURY EXPERIENCE</footer>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -64,79 +123,79 @@
     const db = getFirestore(app);
     let carrito = [];
     let productosData = [];
+    let filtroActual = 'todos';
 
-    // Escuchar cambios en la base de datos
     onSnapshot(collection(db, "productos"), (snapshot) => {
+        productosData = [];
+        snapshot.forEach((doc) => { productosData.push({ id: doc.id, ...doc.data() }); });
+        renderizar();
+    });
+
+    window.filtrarProductos = (cat, btn) => {
+        filtroActual = cat;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderizar();
+    };
+
+    function renderizar() {
         const galeria = document.getElementById('lista-productos');
         galeria.innerHTML = "";
-        productosData = [];
+        
+        const productosFiltrados = filtroActual === 'todos' 
+            ? productosData 
+            : productosData.filter(p => p.categoria === filtroActual);
 
-        snapshot.forEach((doc) => {
-            const p = { id: doc.id, ...doc.data() };
-            productosData.push(p);
+        productosFiltrados.forEach((p) => {
             const agotado = p.stock <= 0;
+            const urgencia = (p.stock > 0 && p.stock <= 3) ? `<div class="urgencia">¡Solo quedan ${p.stock}!</div>` : '';
+            
             galeria.innerHTML += `
-                <div class="card ${agotado ? 'sold-out' : ''}">
-                    ${agotado ? '<span class="badge-agotado">AGOTADO</span>' : ''}
-                    <img src="${p.foto}" alt="${p.nombre}">
-                    <h3>${p.nombre}</h3>
-                    <p style="color:var(--dorado); font-weight:bold">$${p.precio}</p>
-                    <button class="btn-add" onclick="window.alCarrito('${p.id}')" ${agotado ? 'disabled' : ''}>
-                        ${agotado ? 'Sin Existencias' : 'Agregar al carrito'}
-                    </button>
+                <div class="card">
+                    <div class="img-box">
+                        <img src="${p.foto}">
+                        ${agotado ? '<div style="position:absolute; background:#000; color:#fff; font-size:10px; padding:5px 10px;">AGOTADO</div>' : ''}
+                    </div>
+                    <div class="card-info">
+                        <h3>${p.nombre}</h3>
+                        ${urgencia}
+                        <p class="price">$${p.precio}</p>
+                        <button class="btn-add" onclick="window.alCarrito('${p.id}')" ${agotado ? 'disabled' : ''}>Añadir</button>
+                    </div>
                 </div>
             `;
         });
-    });
+    }
 
-    // AGREGAR AL CARRITO
     window.alCarrito = async (id) => {
         const p = productosData.find(i => i.id === id);
         if(p.stock > 0) {
-            // Restar 1 del stock en Firebase
             await updateDoc(doc(db, "productos", id), { stock: increment(-1) });
-            
-            // Agregar al carrito local con su ID para poder devolverlo luego
             carrito.push({ idFirebase: id, nombre: p.nombre, precio: p.precio });
-            actualizarInterfazCarrito();
+            actualizarCarrito();
         }
     };
 
-    // ELIMINAR DEL CARRITO (Y devolver stock)
-    window.quitarDelCarrito = async (index) => {
-        const producto = carrito[index];
-        
-        // Devolver 1 al stock en Firebase
-        await updateDoc(doc(db, "productos", producto.idFirebase), { stock: increment(1) });
-        
-        // Quitar de la lista local
+    window.quitar = async (index) => {
+        const item = carrito[index];
+        await updateDoc(doc(db, "productos", item.idFirebase), { stock: increment(1) });
         carrito.splice(index, 1);
-        actualizarInterfazCarrito();
+        actualizarCarrito();
     };
 
-    function actualizarInterfazCarrito() {
-        const contador = document.getElementById('contador');
-        const listaUI = document.getElementById('lista-carrito-detallada');
-        
-        contador.innerText = carrito.length;
-        
-        if (carrito.length > 0) {
-            listaUI.style.display = "block";
-            listaUI.innerHTML = carrito.map((item, index) => `
-                <li>
-                    <span>${item.nombre} ($${item.precio})</span>
-                    <button class="btn-quitar" onclick="window.quitarDelCarrito(${index})">✕</button>
-                </li>
-            `).join("");
-        } else {
-            listaUI.style.display = "none";
-        }
+    function actualizarCarrito() {
+        document.getElementById('contador').innerText = carrito.length;
+        const lista = document.getElementById('lista-carrito-detallada');
+        lista.style.display = carrito.length > 0 ? "block" : "none";
+        lista.innerHTML = carrito.map((item, i) => `
+            <li>${item.nombre} - $${item.precio} <button onclick="window.quitar(${i})" style="color:red; border:none; background:none; cursor:pointer;">✕</button></li>
+        `).join("");
     }
 
     window.enviarPedido = () => {
-        if(carrito.length === 0) return alert("Tu carrito está vacío.");
-        let msg = "hola, me interesa " + carrito.map(i => `${i.nombre} ($${i.precio})`).join(", ") + ", por favor";
-        window.open(`https://wa.me/527721998550?text=${encodeURIComponent(msg)}`, '_blank');
+        if(carrito.length === 0) return;
+        let msg = "Hola Joyería Liz, deseo: " + carrito.map(i => i.nombre).join(", ");
+        window.open(`https://wa.me/527721998550?text=${encodeURIComponent(msg)}`);
     };
 </script>
 </body>
